@@ -1,0 +1,528 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  overscroll-behavior: none;
+}
+body {
+  background: #0b0f19;
+  color: #e5e7eb;
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px;
+  padding-bottom: calc(168px + env(safe-area-inset-bottom, 0px));
+}
+body.mode-menu {
+  padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+}
+#gameBody {
+  outline: none;
+  width: 100%;
+  max-width: 640px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+#gameBody:focus {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.status {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: #1f2937;
+  border: 2px solid #374151;
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin-bottom: 10px;
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+.money { color: #fbbf24; }
+#display {
+  background: #111827;
+  border: 2px solid #374151;
+  border-radius: 8px;
+  padding: 16px;
+  min-height: 160px;
+  max-height: 38vh;
+  overflow-y: auto;
+  font-size: 1.02rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  flex-shrink: 0;
+}
+.help {
+  margin-top: 10px;
+  font-size: 0.8rem;
+  color: #9ca3af;
+  text-align: center;
+  line-height: 1.5;
+}
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0,0,0,0);
+  border: 0;
+}
+
+/* ===== แผงรายการ (คลัง/ร้าน/ต่อสู้) ===== */
+#a11yListPanel {
+  display: none;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  z-index: 6000;
+  pointer-events: auto;
+
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  background: #0f172a;
+  border-top: 2px solid #334155;
+  border-radius: 16px 16px 0 0;
+  padding: 12px 12px 8px;
+  max-height: 52vh;
+  overflow: hidden;
+  box-shadow: 0 -10px 30px rgba(0,0,0,0.5);
+}
+#a11yListPanel.visible {
+  display: block;
+}
+.sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.a11y-list-title {
+  font-weight: 700;
+  color: #93c5fd;
+  font-size: 1rem;
+  flex: 1;
+}
+.sheet-back-btn {
+  background: #334155;
+  border: 1px solid #64748b;
+  color: #e2e8f0;
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  min-height: 40px;
+}
+#a11yList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 40vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.a11y-option {
+  text-align: left;
+  background: #1e293b;
+  border: 2px solid #475569;
+  color: #e2e8f0;
+  border-radius: 12px;
+  padding: 16px 14px;
+  font-size: 1.05rem;
+  font-weight: 600;
+  min-height: 56px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.a11y-option[aria-selected="true"],
+.a11y-option:focus {
+  background: #1e3a5f;
+  border-color: #60a5fa;
+  color: #f8fafc;
+  outline: 3px solid #93c5fd;
+  outline-offset: 2px;
+}
+.a11y-option.separator {
+  background: transparent;
+  border-color: transparent;
+  color: #94a3b8;
+  font-size: 0.85rem;
+  min-height: auto;
+  padding: 8px 4px;
+  pointer-events: none;
+}
+.a11y-list-hint {
+  margin-top: 8px;
+  font-size: 0.78rem;
+  color: #94a3b8;
+  text-align: center;
+  line-height: 1.4;
+}
+
+/* ===== แถบควบคุมมือถือมาตรฐาน ===== */
+#mobileControls {
+  display: none;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 5000;
+  width: 100%;
+  padding: 0;
+  background: #0b0f19;
+  border-top: 1px solid #334155;
+  box-shadow: 0 -6px 20px rgba(0,0,0,0.4);
+  user-select: none;
+  -webkit-user-select: none;
+}
+#mobileControls.visible { display: block; }
+#mobileControls .mc-inner {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+}
+
+.explore-pad {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0 10px;
+}
+body.mode-menu .explore-pad {
+  display: none;
+}
+
+.dpad-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-rows: 1fr 1fr 1fr;
+  gap: 5px;
+  width: 150px;
+  flex-shrink: 0;
+}
+.dpad-grid .mc-dir {
+  min-height: 48px;
+  font-size: 1.1rem;
+}
+.dpad-grid .dir-up    { grid-column: 2; grid-row: 1; }
+.dpad-grid .dir-left  { grid-column: 1; grid-row: 2; }
+.dpad-grid .dir-right { grid-column: 3; grid-row: 2; }
+.dpad-grid .dir-down  { grid-column: 2; grid-row: 3; }
+.dpad-grid .dir-center {
+  grid-column: 2; grid-row: 2;
+  background: #0f172a;
+  border-color: #334155;
+  color: #64748b;
+  font-size: 0.7rem;
+  pointer-events: none;
+  min-height: 40px;
+  padding: 4px;
+}
+
+.explore-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  max-width: 160px;
+}
+.explore-actions .mc-btn {
+  min-height: 48px;
+}
+
+.mc-btn {
+  background: #1e293b;
+  border: 2px solid #475569;
+  color: #e2e8f0;
+  border-radius: 12px;
+  padding: 10px 6px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  min-height: 48px;
+  -webkit-tap-highlight-color: transparent;
+}
+.mc-btn:active, .mc-btn.pressed, .mc-btn:focus {
+  background: #334155;
+  border-color: #60a5fa;
+  color: #93c5fd;
+  outline: 2px solid #93c5fd;
+  outline-offset: 2px;
+}
+.mc-btn.primary {
+  background: #1e3a5f;
+  border-color: #3b82f6;
+}
+
+/* แท็บหลักด้านล่าง */
+.bottom-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  border-top: 1px solid #1e293b;
+  padding-top: 6px;
+}
+.tab-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  border-radius: 10px;
+  padding: 8px 4px;
+  min-height: 56px;
+  font-weight: 700;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.tab-btn .tab-icon {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+.tab-btn .tab-label {
+  font-size: 0.72rem;
+}
+.tab-btn.active,
+.tab-btn[aria-selected="true"] {
+  color: #93c5fd;
+  background: #1e293b;
+}
+.tab-btn:focus {
+  outline: 2px solid #60a5fa;
+  outline-offset: 1px;
+}
+
+.mc-hint {
+  text-align: center;
+  font-size: 0.72rem;
+  color: #64748b;
+  margin-top: 4px;
+  line-height: 1.3;
+}
+
+#chatPanel {
+  margin-top: 10px;
+  background: #0f172a;
+  border: 2px solid #334155;
+  border-radius: 8px;
+  padding: 10px;
+  width: 100%;
+}
+
+#mobileControls.force-show,
+#mobileControls.visible {
+  display: block !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  z-index: 5000 !important;
+}
+#mobileControls .mc-btn,
+#mobileControls .tab-btn {
+  pointer-events: auto !important;
+  touch-action: manipulation;
+}
+
+@media (min-width: 900px) {
+  #mobileControls:not(.force-show) { display: none !important; }
+  #a11yListPanel:not(.force-show) { display: none !important; }
+  body { padding-bottom: 12px; }
+}
+
+#startScreen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #0b0f19;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+}
+#startScreen.hidden { display: none; }
+#startScreen h1 {
+  font-size: 1.6rem;
+  color: #fbbf24;
+  margin-bottom: 8px;
+}
+#startScreen p {
+  color: #94a3b8;
+  font-size: 0.95rem;
+  margin-bottom: 28px;
+  line-height: 1.5;
+}
+#startBtn {
+  background: linear-gradient(180deg, #3b82f6, #1d4ed8);
+  border: 2px solid #93c5fd;
+  color: #fff;
+  font-size: 1.35rem;
+  font-weight: 800;
+  padding: 18px 48px;
+  border-radius: 16px;
+  cursor: pointer;
+  box-shadow: 0 6px 24px rgba(37, 99, 235, 0.45);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  min-width: 220px;
+}
+#startBtn:active {
+  transform: scale(0.97);
+  background: #2563eb;
+}
+
+/* แผงตั้งค่าเสียง */
+#volumePanel {
+  display: none;
+  position: fixed;
+  left: 0; right: 0;
+  bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  z-index: 7000;
+  background: #0f172a;
+  border-top: 2px solid #334155;
+  border-radius: 16px 16px 0 0;
+  padding: 14px 14px 16px;
+  box-shadow: 0 -10px 30px rgba(0,0,0,0.55);
+  pointer-events: auto;
+}
+#volumePanel.visible { display: block; }
+.vol-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 12px; gap: 10px;
+}
+.vol-title { font-weight: 800; color: #93c5fd; font-size: 1.05rem; }
+.vol-rows { display: flex; flex-direction: column; gap: 12px; }
+.vol-row {
+  display: flex; flex-direction: column; gap: 6px;
+  background: #1e293b; border-radius: 12px; padding: 10px 12px;
+  border: 1px solid #334155;
+}
+.vol-name { font-weight: 700; color: #e2e8f0; font-size: 0.95rem; }
+.vol-btns { display: grid; grid-template-columns: 56px 1fr 56px; gap: 8px; }
+.vol-btn {
+  min-height: 52px; border-radius: 12px; border: 2px solid #475569;
+  background: #0f172a; color: #e2e8f0; font-size: 1.4rem; font-weight: 800;
+  cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.vol-btn.vol-val { font-size: 1rem; border-color: #3b82f6; background: #1e3a5f; color: #93c5fd; }
+.vol-btn:active { background: #334155; border-color: #60a5fa; }
+.vol-test-btn {
+  min-height: 52px; border-radius: 12px; border: 2px solid #3b82f6;
+  background: #1e3a5f; color: #e2e8f0; font-weight: 800; font-size: 1rem;
+  cursor: pointer; touch-action: manipulation;
+}
+
+/* ===== หน้า Login / สมัคร ===== */
+#authPanel {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: rgba(11, 15, 25, 0.92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.auth-box {
+  background: #0f172a;
+  border: 2px solid #334155;
+  border-radius: 16px;
+  padding: 24px 20px;
+  width: 100%;
+  max-width: 380px;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+}
+.auth-box h2 {
+  color: #fbbf24;
+  font-size: 1.25rem;
+  margin-bottom: 6px;
+  text-align: center;
+}
+.auth-hint {
+  color: #94a3b8;
+  font-size: 0.88rem;
+  text-align: center;
+  margin-bottom: 18px;
+}
+.auth-box label {
+  display: block;
+  color: #e2e8f0;
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin-bottom: 4px;
+  margin-top: 12px;
+}
+.auth-box input {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 2px solid #475569;
+  background: #1e293b;
+  color: #f1f5f9;
+  font-size: 16px;
+  outline: none;
+  box-sizing: border-box;
+}
+.auth-box input:focus {
+  border-color: #60a5fa;
+  outline: 2px solid #93c5fd;
+  outline-offset: 1px;
+}
+.auth-error {
+  color: #f87171;
+  font-size: 0.9rem;
+  min-height: 22px;
+  margin: 10px 0 6px;
+  text-align: center;
+}
+.auth-btn {
+  width: 100%;
+  margin-top: 10px;
+  padding: 14px;
+  border-radius: 12px;
+  border: 2px solid #475569;
+  background: #1e293b;
+  color: #e2e8f0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+  min-height: 52px;
+}
+.auth-btn.primary {
+  background: linear-gradient(180deg, #3b82f6, #1d4ed8);
+  border-color: #93c5fd;
+  color: #fff;
+}
+.auth-btn:active {
+  transform: scale(0.98);
+}
+.auth-btn:focus {
+  outline: 3px solid #93c5fd;
+  outline-offset: 2px;
+}
+
+.auth-field {
+  margin-bottom: 4px;
+}
+#authPanel {
+  display: none;
+}
+#authPanel[style*="flex"] {
+  display: flex !important;
+}
